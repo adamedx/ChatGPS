@@ -3,7 +3,7 @@
 
 # <img src="ChatGPS/assets/ChatGPS.png" width="50"> ChatGPS (preview)
 
-[![Build Status](https://adamedx.visualstudio.com/ChatGPS/_apis/build/status%2Fadamedx.ChatGPS?branchName=main)](https://adamedx.visualstudio.com/ChatGPS/_build/latest?definitionId=7&branchName=main)
+[![Build](https://img.shields.io/github/actions/workflow/status/adamedx/ChatGPS/ci.yml?branch=main&label=build)](https://github.com/adamedx/ChatGPS/actions/workflows/ci.yml)
 
 **ChatGPS** enhances your interactive and scripted PowerShell sessions with artificial intelligence. With ChatGPS you can:
 

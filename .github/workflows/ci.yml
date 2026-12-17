@@ -1,0 +1,67 @@
+# CI workflow for the ChatGPS PowerShell module.
+# Migrated from Azure DevOps (azure-pipelines.yml).
+# Builds the module package, runs the PowerShell unit tests via the
+# UnitTestPowerShellModule MSBuild target, and publishes the module.
+
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BuildConfiguration: Release
+  # Pipeline variable in Azure DevOps: results land in <repo>/ChatGPS/testresults.
+  TEST_OUTPUT_DIRECTORY: ChatGPS/testresults
+
+jobs:
+  BuildWithTests:
+    name: 'Build and test ChatGPS PowerShell module (${{ matrix.name }})'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - name: PowerShellCoreWindows
+            os: windows-latest
+          - name: PowerShellCoreUbuntu
+            os: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show current PowerShell version information
+        shell: pwsh
+        run: echo $PSVersionTable
+
+      - name: Install and configure build tools
+        # UseDotNet@2 in Azure DevOps with version 10.0.400; global.json
+        # pins the same version.
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.400
+
+      - name: Build module package
+        run: dotnet build --configuration ${{ env.BuildConfiguration }}
+
+      - name: Run tests
+        # Unlike the AutoGraphPS repos (Pester 4.x, whose child-process exit
+        # code doesn't reflect test results), Pester 5 here runs with
+        # Run.Exit = $true, so test failures fail this step directly.
+        run: dotnet msbuild ./ChatGPS/ChatGPS.csproj -target:UnitTestPowerShellModule -p:Configuration=${{ env.BuildConfiguration }}
+
+      - name: Publish module for local testing
+        run: dotnet build ./ChatGPS/ChatGPS.csproj -target:PublishModule --configuration ${{ env.BuildConfiguration }}
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.name }}
+          path: ${{ env.TEST_OUTPUT_DIRECTORY }}/*.xml
+          if-no-files-found: warn
