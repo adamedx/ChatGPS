@@ -33,7 +33,12 @@ Copyright = '(c) Adam Edwards.'
 Description = 'Access language models in your scripts and terminal, build AI agents with PowerShell.'
 
 # Minimum version of the PowerShell engine required by this module
-PowerShellVersion = '7.4.0'
+# PowerShell 7.7.0 is the first host based on .NET 11, which supplies
+# System.Text.Json 11.0.0.0. The module's updated dependencies (Microsoft.Agents.AI,
+# Microsoft.Extensions.AI 11.x) require that assembly version, and a host that has
+# already loaded an older System.Text.Json at startup (e.g. PowerShell 7.6 and earlier,
+# which load System.Text.Json 10.0.0.0) cannot bind to it.
+PowerShellVersion = '7.7.0'
 
 # Name of the PowerShell host required by this module
 # PowerShellHostName = ''

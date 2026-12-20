@@ -40,7 +40,7 @@ Install-Module ChatGPS
 ## Prerequisites
 
 To use ChatGPS, you'll need:
-* [PowerShell](https://github.com/PowerShell/PowerShell) 7.4 and higher on Windows, Linux, or MacOS
+* [PowerShell](https://github.com/PowerShell/PowerShell) 7.7.1 and higher on Windows, Linux, or MacOS
 * Models -- bring your own!
   * Remote: valid account credentials to a service like Azure OpenAI, OpenAI, Anthropic, etc.
   * Local: for locally hosted models including [Onnx](https://onnx.ai) and [Ollama](https://ollama.com), GPU or NPU capabilities may be needed depending on the specific model. Local models typically require the installation of client software before ChatGPS can use them, see the documentation for the [Connect-ChatSession](ChatGPS/docs/commands/Connect-ChatSession.md) command for details.

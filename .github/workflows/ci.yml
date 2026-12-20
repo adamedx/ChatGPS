@@ -35,6 +35,29 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install PowerShell 7.7.1
+        # The module requires a .NET 11-based host that supplies
+        # System.Text.Json 11.0.0.0 (see the PowerShellVersion note in
+        # ChatGPS.psd1). The preinstalled 7.6.x hosts load System.Text.Json
+        # 10.0.0.0 at startup, which conflicts with the module's references.
+        shell: pwsh
+        run: |
+          $version = '7.7.1'
+          $dest = Join-Path $env:RUNNER_TEMP 'pwsh771'
+          New-Item -ItemType Directory -Force $dest | Out-Null
+          if ($IsWindows) {
+            $archive = "powershell-$version-win-x64.zip"
+          } else {
+            $archive = "powershell-$version-linux-x64.tar.gz"
+          }
+          curl -sL "https://github.com/PowerShell/PowerShell/releases/download/v$version/$archive" -o (Join-Path $dest $archive)
+          if ($IsWindows) {
+            Expand-Archive (Join-Path $dest $archive) -DestinationPath $dest -Force
+          } else {
+            tar -xzf (Join-Path $dest $archive) -C $dest
+          }
+          Add-Content $env:GITHUB_PATH $dest
+
       - name: Show current PowerShell version information
         shell: pwsh
         run: echo $PSVersionTable
