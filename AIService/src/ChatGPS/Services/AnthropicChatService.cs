@@ -20,7 +20,8 @@ using Microsoft.Extensions.Logging;
 
 using Modulus.ChatGPS.Models;
 
-using Anthropic.SDK;
+using Anthropic;
+using Anthropic.Core;
 
 namespace Modulus.ChatGPS.Services;
 
@@ -47,14 +48,19 @@ public class AnthropicChatService : ChatService
 
         var cleartextKey = GetCompatibleApiKey(this.options.ApiKey, this.options.PlainTextApiKey);
 
-        var apiKey = new APIAuthentication( cleartextKey );
-
         var httpClient = new HttpClient(new AnthropicRetryHandler(new HttpClientHandler()))
         {
             Timeout = TimeSpan.FromMinutes(2)
         };
 
-        var chatClient = (IChatClient) new AnthropicClient(apiKey, httpClient).Messages;
+        var clientOptions = new ClientOptions
+        {
+            ApiKey = cleartextKey,
+            HttpClient = httpClient,
+            Timeout = TimeSpan.FromMinutes(2)
+        };
+
+        IChatClient chatClient = new AnthropicClient(clientOptions).AsIChatClient(this.options.ModelIdentifier);
 
         var newKernel = new AIKernel(chatClient);
 

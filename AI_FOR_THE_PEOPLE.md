@@ -1,7 +1,7 @@
 AI for the People
 =================
 
-* Document version: 0.1.0
+* Document version: 0.2.0
 
 > This document expresses the views of the owner of this open source project, it has no bearing on the license granted to users or consuming applications of the software, nor does it place any implied or express requirements on users or licensees.
 
@@ -41,7 +41,25 @@ Real-life examples, not speculation -- coming soon. For now, here's one:
 
 ## How is it dangerous?
 
-Do you really need to ask? Coming soon. :)
+AI is most dangerous *when it is not collectively controlled by the people of a given society.* The dangers are already being evinced in environmental, economic, and social domains by a small number of powerful figures who (for now) control AI:
+
+* Devaluation of labor and the resulting loss of wages / income broadly across society
+* Coercion of workers to use AI under threat of loss of employment / livelihood
+* Loss of workers' agency in choosing the best way to produce goods and services, resulting in lower quality for consumers
+* Cognitive surrender and loss of human skill due to atrophy when AI tools replace human creativity
+* Loss of collective human artistic expression as art is devalued by effortless, cheap imitations of past human works
+* Destruction of the environment when large centralized AI infrastructure (i.e. "datacenters") favored by the promulgators of centralized AI are forced on communities that do not want them
+* High cost of living due to datacenter power utilization and components raising the cost of energy and components such as computer memory used by everyday people
+* Acceleration of climate change due to increased energy demand and the use of climate-destroying fossil fuels
+* The decay of critical infrastructure and systems when only AI is available to maintain them
+* Loss of human sense of purpose and resulting civilizational collapse
+* Human rights abuses as automated AI with no or "programmable morality" is granted the ability to conduct military operations
+
+### Larger language model doomsday: out of scope!
+
+Note that in none of the scenarios above is the concept of a "rogue AI" listed as a concern.
+
+In the mid-2020's, declarations of inevitable doom, typically modeled after the plots of 20th century science fiction media, are ubiquitous. They take for granted the idea that the advancement of AI technology to possess creativity and intellect surpassing that of us, its creator, will happen eventually. Debunking these innumerable superficial hypotheticals can certainly be undertaken in a dedicated screed of some sort, but for the sake of topicality, such dangers are declared outside the scope of this document. Here we focus on the threat actor for which millennia of evidence provides ample reason for concern: small numbers of powerful human beings exercising power over everyone else. The AI threat addressed in this document is that of humans wielding it against other humans in exacerbation of our civilization's already egregious state of inequality.
 
 # Principles and assumptions
 
@@ -53,18 +71,33 @@ This document assumes the truth of the following statements:
 * No being has the right to deny the above rights of humans
 * Any tool that grants an individual or group the ability to deny rights the rights above must be restricted by humans collectively; such tools must not acccessible to an individual or a group that seeks to gain power or resources over / from others.
 * The secular "human spirit" and its association with meaning in life is fundamental to human civilization and must be preserved
+* Human being must collectively control the direction of their society and civilization
+* Humans must be accountable for decisions that affect other humans
+* There is no accountability without control
+* There is no control without understanding
 
 Some of these principles are simply assertions; others are based on observations of human history, such as repeated cycles of oppression of one group of humans by another, and the particular role that technology has played in giving powerful groups or individuals the ability to deprive all others of rights and even life.
 
 ## What are appropriate uses of AI?
 
-... More to come!
+* Generating software bug fix or feature code as a first draft which is then fully understood in the context of the system in which it is being added by an accountable human
+* Generating natural language summaries of software code or other engineering changes to assist humans in debugging
+* Debugging and proposing fixes for software defects
+* Generating drafts of documents in a business setting
 
 ## What are inappropriate / immoral uses of AI?
 
-We'll get specific, but even unintentional harm at a scale that impacts the social fabric must be prevented. Also, here is one:
+Even unintentional harm at a scale that impacts the social fabric must be prevented.
 
 * AI generation of artistic output for group / mass consumption devalues the role of art in society which is fundamental to human expression, joy, and identity. The use of AI to generate art works for use beyond one generation is unacceptable in a society that values human existence.
+* Large-scale replacement of human employment or devaluing of labor
+* Decision-making in any business or profession that requires accreditation
+* Approving changes to software systems, financial systems, or any systems in regulated institutions
+* Wastefully using language models to compute answers that could have been obtained using must less environmentally and monetarily costly through deterministic (human or even AI generated) code.
+* Published academic journal papers must be fully human-authored; their discoveries such as proofs must be comprehensible by other humans and cannot simply e AI generated results without human comprehension
+* Generating software that is not fully understood by a human-based institution or individual human used in businesses or by the public -- there is no accountability without understanding and control
+* Operating machinery capable of causing physical injury
+* Generating emails -- emails are intended for humans whose time is wasted if they are reading a message from a non-human
 
 # Who should use AI?
 

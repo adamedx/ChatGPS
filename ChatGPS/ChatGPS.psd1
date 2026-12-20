@@ -246,13 +246,11 @@ PrivateData = @{
         ReleaseNotes = @'
 ## ChatGPS 0.4.0 Release Notes
 
-Update to .NET 10, update most dependencies to latest possible stable version.
+Dependency updates for Azure, Microsoft.Extensions.AI / Agent Framework versions (many 10.x -> 11.x updates), other assemblies.
 
 ### New dependencies
 
-* Microsoft.Agents.AI.AzureAI
-* Microsoft.Agents.AI.OpenAI
-* OllamaSharp (replacement for deprecated Microsoft.Extensions.AI.Ollama)
+* Official Anthropic SDK, "Anthropic", replaces community Anthropic SDK, "Anthropic.SDK".
 
 ### Breaking changes
 
