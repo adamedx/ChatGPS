@@ -146,6 +146,20 @@ function Invoke-PowerShellScript {
 
     [ScriptBlock]::Create($script) | out-null
 
+    # Arguments that arrive from function-calling frameworks (e.g. Microsoft.Extensions.AI's
+    # AIFunctionFactory) can be deserialized as System.Text.Json.JsonElement when the target
+    # parameter type is System.Object. ConvertTo-Json would serialize such a value as its
+    # CLR properties (e.g. {"ValueKind":3}) instead of its underlying JSON value, so unwrap
+    # any JsonElement values to their plain .NET equivalents before serialization.
+    foreach ( $parameterName in @( $parameters.Keys ) ) {
+        $parameterValue = $parameters[$parameterName]
+
+        if ( $parameterValue -is [System.Text.Json.JsonElement] ) {
+            $rawText = $parameterValue.GetRawText()
+            $parameters[$parameterName] = if ( $rawText -eq 'null' ) { $null } else { $rawText | convertfrom-json }
+        }
+    }
+
     $parameterJson = $parameters | convertto-json -compress -depth 5
     $parameterJsonBytes = [System.Text.Encoding]::Unicode.GetBytes($parameterJson)
     $parameterJsonEncoded = [Convert]::ToBase64String($parameterJsonBytes)
