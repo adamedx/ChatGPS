@@ -68,5 +68,21 @@ class MockChatService : Modulus.ChatGPS.Plugins.PluginTable { # , Modulus.ChatGP
                 { Connect-ChatSession -ApiEndpoint https://api.ai.mocked.com -modelidentifier gpt35 -customsystemprompt "Echo 'Hello World' to the terminal." -apikey apikey123456789mock -NoConnect -SystemPromptId PowerShellStrict } | Should -Not -Throw
             }
         }
+
+        Context 'When inspecting the LogLevel parameter help' {
+
+            It 'should document only the log levels accepted by the parameter' {
+                $helpText = (Get-Help Connect-ChatSession -Parameter LogLevel | Out-String)
+
+                $helpText | Should -Match 'Trace'
+                $helpText | Should -Match 'Critical'
+                $helpText | Should -Not -Match 'DebugVerbose'
+                $helpText | Should -Not -Match '"Default"'
+            }
+
+            It 'should reject log level values that are not documented' {
+                { Connect-ChatSession -ApiEndpoint https://api.ai.mocked.com -modelidentifier gpt35 -apikey apikey123456789mock -NoConnect -LogLevel DebugVerbose } | Should -Throw
+            }
+        }
     }
 }

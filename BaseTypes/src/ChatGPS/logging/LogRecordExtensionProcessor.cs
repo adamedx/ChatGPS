@@ -30,9 +30,18 @@ public class LogRecordExtensionProcessor : BaseProcessor<LogRecord>
         var managedThreadId = System.Threading.Thread.CurrentThread.ManagedThreadId;
         var processId = System.Diagnostics.Process.GetCurrentProcess().Id;
 
-        logRecord.Attributes = new List<KeyValuePair<string,object?>>() {
-            new KeyValuePair<string,object?>("ProcessId", processId),
-            new KeyValuePair<string,object?>("ThreadId", managedThreadId)
-        };
+        // Preserve any attributes already set by the logging pipeline rather than
+        // replacing them, so information like the original log level is not discarded.
+        var attributes = new List<KeyValuePair<string, object?>>();
+
+        if ( logRecord.Attributes is not null )
+        {
+            attributes.AddRange( logRecord.Attributes );
+        }
+
+        attributes.Add(new KeyValuePair<string, object?>("ProcessId", processId));
+        attributes.Add(new KeyValuePair<string, object?>("ThreadId", managedThreadId));
+
+        logRecord.Attributes = attributes;
     }
 }

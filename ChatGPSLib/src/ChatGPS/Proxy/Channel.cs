@@ -31,7 +31,8 @@ public class Channel : StdioChannel, IChannel
 
     protected override string GetCommandArguments()
     {
-        var logFilePathArgument = this.logFilePath is not null ? $"--logfile {this.logFilePath} " : "";
+        // The log file path is quoted so that it survives parsing when it contains spaces
+        var logFilePathArgument = this.logFilePath is not null ? $"--logfile \"{this.logFilePath}\" " : "";
         var logLevelArgument = this.logLevel is not null ? $"--debuglevel {this.logLevel} " : "";
 
         return $"--timeout {this.idleTimeoutMs} {logLevelArgument}{logFilePathArgument}".Trim();

@@ -907,8 +907,8 @@ Accept wildcard characters: False
 
 ### -LogDirectory
 This parameter allows a log to be placed in a certain directory; the log contains information about a local proxy used to isolate the code that interacts with services.
-If this parameter is not specified, then no long will be written, even if the LogLevel is set to something other than None.
-If this parameter is specifed, then a file with the name ChatGPSProxy.log will be placed in that directory.
+If this parameter is not specified, then no log will be written, even if the LogLevel is set to something other than None.
+If this parameter is specified, then a file with the name ChatGPSProxy.log will be placed in that directory.
 
 ```yaml
 Type: String
@@ -924,9 +924,9 @@ Accept wildcard characters: False
 
 ### -LogLevel
 This parameter only takes effect if LogDirectory is also specified as a valid location for writing a log of proxy operations sent to a local process that interacts with the services that provide the model.
-By default, the value "Default" currently means there is no logging, which is the same as the value None.
-A value of Error shows only logs related to errors.
-The value Debug shows Errors and other common events, and the DebugVerbose shows the highest level of information in the log.
+The accepted values are Trace, Debug, Information, Warning, Error, Critical, and None.
+By default the value is None, which means no logging.
+A value of Error shows only logs related to errors, while more verbose values such as Debug or Trace show progressively more information in the log.
 
 ```yaml
 Type: String
