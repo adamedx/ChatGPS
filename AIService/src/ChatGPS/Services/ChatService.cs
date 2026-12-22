@@ -152,6 +152,8 @@ public abstract class ChatService : IChatService
     {
         var kernel = GetKernel();
 
+        this.AttachLoggerIfNeeded( kernel );
+
         if ( this.pluginTable is null )
         {
             this.pluginTable = new PluginTable();
@@ -167,6 +169,14 @@ public abstract class ChatService : IChatService
         return GetKernelWithState();
     }
 
+    private void AttachLoggerIfNeeded( IAIKernel kernel )
+    {
+        if ( this.loggerFactory is not null && kernel is AIKernel concreteKernel )
+        {
+            concreteKernel.AddLogger( this.loggerFactory );
+        }
+    }
+
     protected IAIKernel? serviceKernel;
     protected AiOptions options;
     protected string? userAgent;
@@ -174,5 +184,5 @@ public abstract class ChatService : IChatService
 
     protected const int tokenLimitDefault = 16384;
 
-    private ILoggerFactory? loggerFactory;
+    protected ILoggerFactory? loggerFactory;
 }

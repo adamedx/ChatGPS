@@ -49,7 +49,7 @@ public class PowerShellPluginProvider : PluginProvider
 
     internal override void InitializeInstanceFromData(string[] jsonData)
     {
-        if ( jsonData.Length < 3 )
+        if ( jsonData.Length < 4 )
         {
             throw new ArgumentException("Invalid data was used to initialize the data");
         }

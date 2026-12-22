@@ -33,7 +33,12 @@ Copyright = '(c) Adam Edwards.'
 Description = 'Access language models in your scripts and terminal, build AI agents with PowerShell.'
 
 # Minimum version of the PowerShell engine required by this module
-PowerShellVersion = '7.4.0'
+# PowerShell 7.7.0 is the first host based on .NET 11, which supplies
+# System.Text.Json 11.0.0.0. The module's updated dependencies (Microsoft.Agents.AI,
+# Microsoft.Extensions.AI 11.x) require that assembly version, and a host that has
+# already loaded an older System.Text.Json at startup (e.g. PowerShell 7.6 and earlier,
+# which load System.Text.Json 10.0.0.0) cannot bind to it.
+PowerShellVersion = '7.7.0'
 
 # Name of the PowerShell host required by this module
 # PowerShellHostName = ''
@@ -246,13 +251,11 @@ PrivateData = @{
         ReleaseNotes = @'
 ## ChatGPS 0.4.0 Release Notes
 
-Update to .NET 10, update most dependencies to latest possible stable version.
+Dependency updates for Azure, Microsoft.Extensions.AI / Agent Framework versions (many 10.x -> 11.x updates), other assemblies.
 
 ### New dependencies
 
-* Microsoft.Agents.AI.AzureAI
-* Microsoft.Agents.AI.OpenAI
-* OllamaSharp (replacement for deprecated Microsoft.Extensions.AI.Ollama)
+* Official Anthropic SDK, "Anthropic", replaces community Anthropic SDK, "Anthropic.SDK".
 
 ### Breaking changes
 
@@ -263,6 +266,20 @@ None.
 None.
 
 ### Fixed defects
+
+* The PowerShell plugin was actually broken in the last release, this has been fixed and test coverage added. A command like that
+  below would cause Send-ChatMessage and other language model commands that use it as a tool to report errors in tool execution.
+  With the fix in this release, the command will now behave as expected.
+
+    Add-ChatPluginFunction system_uptime { Get-Uptime } -Description 'Retrieve the uptime of the operating system'
+        Add-ChatPluginFunction get_system_updates  {
+            param ([int]$Days = 30) Get-HotFix | Where-Object { $_.InstalledOn -gt (Get-Date).AddDays(-$Days) }
+        } -Description 'Returns the list of operating system updates applied to the system in the last N days' |
+    Register-ChatPlugin system_basic_information -Description 'Returns basic information about the operating system'
+
+* PowerShell plugin on Linux only was broken due to extraneous ANSI terminal characters not present on Windows -- this is fixed, but
+  would not have been an issue in the previous 0.3.0 release due to the previous defect which blocked execution of this plugin
+  on all platforms including Linux.
 
 None.
 

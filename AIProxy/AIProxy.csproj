@@ -7,11 +7,11 @@
 
   <ItemGroup>
     <PackageReference Include="System.Commandline" Version="2.0.0-beta4.22272.1" />
-    <PackageReference Include="Microsoft.Extensions.Diagnostics.Abstractions" Version="10.0.11" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.11" />
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.11" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Configuration" Version="10.0.11" />
-    <PackageReference Include="OpenTelemetry" Version="1.18.0" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.Abstractions" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Configuration" Version="11.0.1" />
+    <PackageReference Include="OpenTelemetry" Version="1.22.0" />
   </ItemGroup>
 
   <PropertyGroup>

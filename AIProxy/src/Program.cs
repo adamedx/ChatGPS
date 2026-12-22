@@ -37,7 +37,8 @@ var consoleDebugOutputOption = new Option<bool>
     (name: "--consoleDebugOutput");
 
 var debugLevelOption = new Option<LogLevel>
-    (name: "--debuglevel") { Arity = ArgumentArity.ZeroOrOne };;
+    (name: "--debuglevel",
+     getDefaultValue: () => LogLevel.None) { Arity = ArgumentArity.ZeroOrOne };
 
 var logFileOption = new Option<string>
     (name: "--logfile",

@@ -146,6 +146,20 @@ function Invoke-PowerShellScript {
 
     [ScriptBlock]::Create($script) | out-null
 
+    # Arguments that arrive from function-calling frameworks (e.g. Microsoft.Extensions.AI's
+    # AIFunctionFactory) can be deserialized as System.Text.Json.JsonElement when the target
+    # parameter type is System.Object. ConvertTo-Json would serialize such a value as its
+    # CLR properties (e.g. {"ValueKind":3}) instead of its underlying JSON value, so unwrap
+    # any JsonElement values to their plain .NET equivalents before serialization.
+    foreach ( $parameterName in @( $parameters.Keys ) ) {
+        $parameterValue = $parameters[$parameterName]
+
+        if ( $parameterValue -is [System.Text.Json.JsonElement] ) {
+            $rawText = $parameterValue.GetRawText()
+            $parameters[$parameterName] = if ( $rawText -eq 'null' ) { $null } else { $rawText | convertfrom-json }
+        }
+    }
+
     $parameterJson = $parameters | convertto-json -compress -depth 5
     $parameterJsonBytes = [System.Text.Encoding]::Unicode.GetBytes($parameterJson)
     $parameterJsonEncoded = [Convert]::ToBase64String($parameterJsonBytes)
@@ -163,7 +177,14 @@ function Invoke-PowerShellScript {
 
     $shellOutput = $shellInput | pwsh -noprofile -noninteractive -nologo -File '-'
 
-    $resultLine = ($shellOutput | select -last 1)
+    # On Linux, a child pwsh reading a script from stdin via '-File -' behaves like an
+    # interactive session: it echoes the input line and emits terminal control sequences
+    # (ANSI escape codes such as ESC[?1h) around its output. Strip those escape sequences
+    # so the base64 result line can be decoded on all platforms.
+    $ansiEscapePattern = "$([char]27)\[[0-9;?]*[A-Za-z]"
+    $normalizedShellOutput = $shellOutput | foreach { $_ -replace $ansiEscapePattern, '' }
+
+    $resultLine = ($normalizedShellOutput | select-object -last 1)
 
     $decodedBytes = [Convert]::FromBase64String($resultLine)
 
