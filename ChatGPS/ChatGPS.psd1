@@ -267,6 +267,20 @@ None.
 
 ### Fixed defects
 
+* The PowerShell plugin was actually broken in the last release, this has been fixed and test coverage added. A command like that
+  below would cause Send-ChatMessage and other language model commands that use it as a tool to report errors in tool execution.
+  With the fix in this release, the command will now behave as expected.
+
+    Add-ChatPluginFunction system_uptime { Get-Uptime } -Description 'Retrieve the uptime of the operating system'
+        Add-ChatPluginFunction get_system_updates  {
+            param ([int]$Days = 30) Get-HotFix | Where-Object { $_.InstalledOn -gt (Get-Date).AddDays(-$Days) }
+        } -Description 'Returns the list of operating system updates applied to the system in the last N days' |
+    Register-ChatPlugin system_basic_information -Description 'Returns basic information about the operating system'
+
+* PowerShell plugin on Linux only was broken due to extraneous ANSI terminal characters not present on Windows -- this is fixed, but
+  would not have been an issue in the previous 0.3.0 release due to the previous defect which blocked execution of this plugin
+  on all platforms including Linux.
+
 None.
 
 '@
