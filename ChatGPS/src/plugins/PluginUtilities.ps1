@@ -182,9 +182,9 @@ function Invoke-PowerShellScript {
     # (ANSI escape codes such as ESC[?1h) around its output. Strip those escape sequences
     # so the base64 result line can be decoded on all platforms.
     $ansiEscapePattern = "$([char]27)\[[0-9;?]*[A-Za-z]"
-    $shellOutput = $shellOutput | foreach-object { $_ -replace $ansiEscapePattern, '' }
+    $normalizedShellOutput = $shellOutput | foreach { $_ -replace $ansiEscapePattern, '' }
 
-    $resultLine = ($shellOutput | select -last 1)
+    $resultLine = ($normalizedShellOutput | select-object -last 1)
 
     $decodedBytes = [Convert]::FromBase64String($resultLine)
 
