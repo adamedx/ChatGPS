@@ -177,6 +177,13 @@ function Invoke-PowerShellScript {
 
     $shellOutput = $shellInput | pwsh -noprofile -noninteractive -nologo -File '-'
 
+    # On Linux, a child pwsh reading a script from stdin via '-File -' behaves like an
+    # interactive session: it echoes the input line and emits terminal control sequences
+    # (ANSI escape codes such as ESC[?1h) around its output. Strip those escape sequences
+    # so the base64 result line can be decoded on all platforms.
+    $ansiEscapePattern = "$([char]27)\[[0-9;?]*[A-Za-z]"
+    $shellOutput = $shellOutput | foreach-object { $_ -replace $ansiEscapePattern, '' }
+
     $resultLine = ($shellOutput | select -last 1)
 
     $decodedBytes = [Convert]::FromBase64String($resultLine)
