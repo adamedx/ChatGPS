@@ -473,6 +473,56 @@ function CreateCustomPluginsFromSettings($settings) {
     }
 }
 
+function AddModelFromModelSettings(
+    [ModelResource] $model,
+    [bool] $noAuthentication,
+    [string] $apiKey,
+    [bool] $plainTextApiKey,
+    [string] $defaultTenantId,
+    [string] $localModelProvider
+) {
+
+    if ( ! ( $model.Name ) -or $model.name.length -lt 1 ) {
+        throw "The model settings do not have the required name field."
+    }
+
+    $params = @{
+        Name = $model.name
+        Provider = $model.provider
+        ModelIdentifier = $model.ModelIdentifier
+    }
+
+    if ( $model.apiEndpoint ) {
+        $params.Add('ApiEndpoint', $model.ApiEndpoint)
+    }
+
+    if ( $model.localModelPath ) {
+        $params.Add('LocalModelPath', $model.localModelPath)
+    }
+
+    if ( $noAuthentication ) {
+        $params.Add('NoAuthentication', [System.Management.Automation.SwitchParameter]::new($true))
+    }
+
+    if ( $plainTextApiKey ) {
+        $params.Add('PlainTextApiKey', [System.Management.Automation.SwitchParameter]::new($true))
+    }
+
+    if ( $apiKey ) {
+        $params.Add('ApiKey', $apiKey)
+    }
+
+    if ( $defaultTenantId ) {
+        $params.Add('TenantId', $defaultTenantId)
+    }
+
+    if ( $localModelProvider ) {
+        $params.Add('LocalModelProvider', $localModelProvider)
+    }
+
+    New-ChatModel @params -novalidate | out-null
+}
+
 function SessionSettingToSession($sessionSetting, $defaultValues, $models) {
     $sourceSetting = [ModelChatSession]::new()
 
@@ -578,7 +628,19 @@ function SessionSettingToSession($sessionSetting, $defaultValues, $models) {
             $sessionParameters.Add('PluginParameters', $pluginTable)
         }
 
+        # So models are only added if they are referenced by a session currently.
+        # This is due to incorrect factoring of properties between model
+        # and session settings. A future improvement is to move all of the parameters
+        # passed to AddModelFromSettings beyond the first ModelResource parameter
+        # to be part of the model settings, not session settings. Then the
+        # property validation and normalization for such settings needs
+        # to be moved to separate location and models can be added from there.
+
         try {
+            if ( ! ( GetModelDeployment $model.Name ) ) {
+                AddModelFromModelSettings $model $sessionParameters['noAuthentication'] $sessionParameters['apiKey'] ( $sessionParameters['plainTextApiKey'] -eq $true ) $sessionParameters['tenantId'] $sessionParameters['localModelProvider']
+            }
+
             Connect-ChatSession @sessionParameters -NoSetCurrent -NoConnect -PassThru -Force
         } catch {
             write-warning "Skipping incorrectly specified session setting '$($sourceSetting.Name)'. The following error was encountered: $($_.exception.message)"

@@ -4,6 +4,9 @@
 
 ## To-do items
 
+* Change Connect-ChatSession to Start-ChatSession
+* Make Connect-ChatSession allow for alternate sign-in params.
+* Add Set-ChatSessionModel
 * Add parameter passing support to Build-ChatCode
 * Add "WrapperOnly" to Build-ChatCode
 * Add additional language execution defaults and options to Build-ChatCode
@@ -193,6 +196,11 @@
 * Non-repl: Include command history in context (LocalContext plugin)
 * Non-repl: Include command output in context (LocalContext plugin)
 * Ported to Microsoft Agent Framework
+* Surface "model" (or "modelservice") concept in commands distinct from Session, with create, enumerate, delete.
+  * New-ChatModel
+  * Remove-ChatModel
+  * Get-ChatModel
+* Allow Connect-ChatSession to take a model name / id
 
 ### Plugin notes first draft (work now completed)
 

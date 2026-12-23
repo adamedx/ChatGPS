@@ -15,4 +15,6 @@
 
 
 . ( join-path $psscriptroot services/session.ps1 )
+. ( join-path $psscriptroot services/ModelDeployment.ps1 )
+. ( join-path $psscriptroot services/model.ps1 )
 
