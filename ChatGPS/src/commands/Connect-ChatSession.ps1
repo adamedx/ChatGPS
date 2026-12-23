@@ -33,6 +33,9 @@ An identifier corresponding to one of the built-in system prompts to be used for
 .PARAMETER Name
 Optional friendly name for the connection. This is useful for switching between sessions using a friendly name view the Select-ChatSession command or in viewing the list of sessions with Get-ChatSession.
 
+.PARAMETER Model
+Specify this parameter using the output of New-ChatModel, Get-ChatModel, or other commands that return a model object. This eliminates the need to specify multiple parameters such as the model's location, authentication parameters, etc. if this is already part of an existing model. It supports pipeline input.
+
 .PARAMETER CustomSystemPrompt
 Allows the user to specify a custom system prompt to steer converation and response output instead of using one of the prompts specified by the SystemPromptId parameter.
 
@@ -129,6 +132,11 @@ PS > Send-ChatMessage 'how do I find my mac address?'
 In this example, a chat session is used to communicate with a model deployment called gpt-4o-mini provided by an Azure OpenAI service resource. This will use the currently signed in credentials from Login-AzAccount by default and will fail if there is no such sign-in or if the signed in user does not have access to the specified model. After the connection is created, the Send-ChatMessage command is used to send a message to the service and receive a response. Note that it is not required to specify the Provider parameter since AzureOpenAI is the default when the ApiEndpint is specified.
  
 Note that the TenantId parameter is optional, but it is specified to ensure that the correct account is used for access if there are multiple Entra ID accounts signed in on the device.
+
+.EXAMPLE
+Get-ChatModel qwen4-local | Connect-ChatSession
+
+An existing model returned by Get-ChatModel is specified as input to Connect-ChatSession in order to start a chat session using that model.
 
 .EXAMPLE
 Connect-ChatSession -SystemPromptId Terse -ApiEndpoint 'https://myposh-test-2024-12.openai.azure.com' -ModelIdentifier gpt-4o-mini -TenantId c1725a57-7d53-4765-a178-051e44ba581f
@@ -399,6 +407,7 @@ Clear-ChatConversation
 Start-ChatShell
 Invoke-ChatFunction
 Add-Plugin
+Get-ChatModel
 #>
 function Connect-ChatSession {
     [cmdletbinding(positionalbinding=$false)]
@@ -409,48 +418,49 @@ function Connect-ChatSession {
 
         [string] $Name,
 
+        [parameter(parametersetname = 'Model', valuefrompipeline=$true)]
+        [PSTypeName('ModelDeployment')] $Model,
+
         [Alias('Prompt')]
         [string] $CustomSystemPrompt,
 
-        [parameter(valuefrompipelinebypropertyname=$true)]
+        [parameter(parametersetname='remoteaiservice')]
+        [parameter(parametersetname='localmodel')]
         [validateset('Anthropic', 'AzureOpenAI', 'Google', 'LocalOnnx', 'Ollama', 'OpenAI')]
         [string] $Provider,
 
-        [parameter(parametersetname='remoteaiservice', valuefrompipelinebypropertyname=$true)]
+        [parameter(parametersetname='remoteaiservice')]
         [Uri] $ApiEndpoint,
 
-        [parameter(parametersetname='remoteaiservice', valuefrompipelinebypropertyname=$true)]
+        [parameter(parametersetname='remoteaiservice')]
         [string] $ApiKey = $null,
 
-        [parameter(parametersetname='remoteaiservice', valuefrompipelinebypropertyname=$true)]
+        [parameter(parametersetname='remoteaiservice')]
         [switch] $ReadApiKey,
 
-        [parameter(parametersetname='remoteaiservice', valuefrompipelinebypropertyname=$true)]
+        [parameter(parametersetname='remoteaiservice')]
         [switch] $PlainTextApiKey,
 
-        [parameter(valuefrompipelinebypropertyname=$true)]
         [switch] $NoAuthentication,
 
-        [parameter(parametersetname='remoteaiservice', valuefrompipelinebypropertyname=$true)]
+        [parameter(parametersetname='remoteaiservice')]
         [string] $TenantId,
 
-        [parameter(parametersetname='localmodel', valuefrompipelinebypropertyname=$true, mandatory=$true)]
+        [parameter(parametersetname='localmodel', mandatory=$true)]
         [string] $LocalModelPath,
 
-        [parameter(parametersetname='localmodel', valuefrompipelinebypropertyname=$true)]
+        [parameter(parametersetname='localmodel')]
         [string] $LocalModelProvider,
 
-        [parameter(parametersetname='localmodel', valuefrompipelinebypropertyname=$true)]
+        [parameter(parametersetname='localmodel')]
         [Hashtable] $LocalModelProviderOptions,
 
-        [parameter(parametersetname='localmodel', valuefrompipelinebypropertyname=$true, mandatory=$true)]
-        [parameter(parametersetname='remoteaiservice', valuefrompipelinebypropertyname=$true)]
+        [parameter(parametersetname='localmodel', mandatory=$true)]
+        [parameter(parametersetname='remoteaiservice')]
         [string] $ModelIdentifier,
 
-        [parameter(valuefrompipelinebypropertyname=$true)]
         [string] $ServiceIdentifier,
 
-        [parameter(valuefrompipelinebypropertyname=$true)]
         [int32] $TokenLimit = 16384,
 
         [validateset('None', 'Truncate', 'Summarize')]
@@ -513,15 +523,35 @@ function Connect-ChatSession {
     # Somehow a null ApiKey gets set to '' which causes issues, force it to $null via !!
     $targetApiKey = $userInputKey ? $userInputKey : ( !! $ApiKey ? $ApiKey : $null )
 
-    $options = [Modulus.ChatGPS.Models.AiOptions]::new()
+    $targetName = $Name
 
-    $options.ApiEndpoint = $ApiEndpoint
-    $options.ModelIdentifier = $ModelIdentifier
-    $options.ServiceIdentifier = $ServiceIdentifier
-    $options.ApiKey = $targetApiKey
+    # Some options come from the model object if it is specified.
+    # When the model is not specified, we take the options from this command's parameters.
+    $options = if ( $Model ) {
+        $targetName = $Model.Name
+        $optionsCopy = [Modulus.ChatGPS.Models.AiOptions]::new($Model.Options) # Get a copy from the model
+        $optionsCopy.ApiKey = $Model.Options.ApiKey # This property doesn't get copied, so setting explicitly
+        $optionsCopy
+    } else {
+        $newOptions = [Modulus.ChatGPS.Models.AiOptions]::new()
+
+        $newOptions.ApiEndpoint = $ApiEndpoint
+        $newOptions.ModelIdentifier = $ModelIdentifier
+        $newOptions.ApiKey = $targetApiKey
+        $newOptions.LocalModelPath = $LocalModelPath
+        $newOptions.LocalModelProvider = $LocalModelProvider
+        $newOptions.TenantId = $TenantId
+        $newOptions.PlainTextApiKey = $PlainTextApiKey.IsPresent
+        $newOptions.NoAuthentication = $NoAuthentication.IsPresent
+
+        $newOptions
+    }
+
+    # From this point onward, any options set are only those not found in the model,
+    # effectively allowing us to merge.
+
     $options.TokenLimit = $TokenLimit
-    $options.LocalModelPath = $LocalModelPath
-    $options.LocalModelProvider = $LocalModelProvider
+
     if ( $LocalModelProviderOptions ) {
 
         if ( ! $LocalModelProvider ) {
@@ -534,24 +564,23 @@ function Connect-ChatSession {
         }
     }
 
-    $options.TenantId = $TenantId
-    $options.PlainTextApiKey = $PlainTextApiKey.IsPresent
-    $options.NoAuthentication = $NoAuthentication.IsPresent
     $options.AllowAgentAccess = $AllowAgentAccess.IsPresent
 
     $isLocal = !  ( ! $options.LocalModelPath )
 
-    if ( $Provider ) {
-        $options.Provider = ( [Modulus.ChatGPS.Models.ModelProvider] $Provider ).ToString()
-    } else {
-        if ( ! $isLocal ) {
-            $options.Provider = if ( $options.ApiEndpoint ) {
-                'AzureOpenAI'
-            } else {
-                'OpenAI'
-            }
+    if ( ! $Model ) {
+        if ( $Provider ) {
+            $options.Provider = ( [Modulus.ChatGPS.Models.ModelProvider] $Provider ).ToString()
         } else {
-            $options.Provider = 'LocalOnnx'
+            if ( ! $isLocal ) {
+                $options.Provider = if ( $options.ApiEndpoint ) {
+                    'AzureOpenAI'
+                } else {
+                    'OpenAI'
+                }
+            } else {
+                $options.Provider = 'LocalOnnx'
+            }
         }
     }
 
@@ -614,7 +643,7 @@ function Connect-ChatSession {
         $pluginTable
     }
 
-    $session = CreateSession $options -Prompt $systemPrompt -AiProxyHostPath $targetProxyPath -SetCurrent:(!$NoSetCurrent.IsPresent) -NoConnect:($NoConnect.IsPresent) -TokenStrategy $TokenStrategy -LogDirectory $LogDirectory -LogLevel $LogLevel -HistoryContextLimit $HistoryContextLimit -SendBlock $SendBlock -ReceiveBlock $ReceiveBlock -Name $Name -NoSave:($NoSave.IsPresent) -Force:($Force.IsPresent) -Plugins $consolidatedPlugins -BoundParameters $PSBoundParameters
+    $session = CreateSession $options -Prompt $systemPrompt -AiProxyHostPath $targetProxyPath -SetCurrent:(!$NoSetCurrent.IsPresent) -NoConnect:($NoConnect.IsPresent) -TokenStrategy $TokenStrategy -LogDirectory $LogDirectory -LogLevel $LogLevel -HistoryContextLimit $HistoryContextLimit -SendBlock $SendBlock -ReceiveBlock $ReceiveBlock -Name $targetName -NoSave:($NoSave.IsPresent) -Force:($Force.IsPresent) -Plugins $consolidatedPlugins -BoundParameters $PSBoundParameters
 
     if ( $PassThru.IsPresent -or $NoSave.IsPresent ) {
         $session

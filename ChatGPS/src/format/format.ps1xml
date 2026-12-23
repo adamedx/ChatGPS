@@ -528,5 +528,134 @@ All Rights Reserved.
       </TableControl>
     </View>
 
+    <View>
+      <Name>ChatModelSummary</Name>
+      <ViewSelectedBy>
+        <TypeName>ModelDeployment</TypeName>
+      </ViewSelectedBy>
+
+
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader>
+            <Width>40</Width>
+            <Label>Name</Label>
+          </TableColumnHeader>
+
+          <TableColumnHeader>
+            <Label>Provider</Label>
+          </TableColumnHeader>
+
+          <TableColumnHeader>
+            <Label>ModelIdentifier</Label>
+          </TableColumnHeader>
+
+          <TableColumnHeader>
+            <Label>Auth</Label>
+          </TableColumnHeader>
+
+          <TableColumnHeader>
+            <Label>Location</Label>
+          </TableColumnHeader>
+
+        </TableHeaders>
+
+        <TableRowEntries>
+          <TableRowEntry>
+            <TableColumnItems>
+              <TableColumnItem>
+                <PropertyName>Name</PropertyName>
+              </TableColumnItem>
+              <TableColumnItem>
+                <ScriptBlock>$_.Options.Provider</ScriptBlock>
+              </TableColumnItem>
+              <TableColumnItem>
+                <ScriptBlock>$_.Options.ModelIdentifier</ScriptBlock>
+              </TableColumnItem>
+              <TableColumnItem>
+                <ScriptBlock>if ($_.options.NoAuthentication) { 'None' } elseif ( $_.options.ApiKey ) { 'ApiKey' } else { 'Other' }</ScriptBlock>
+              </TableColumnItem>
+              <TableColumnItem>
+                <ScriptBlock>if ($_.options.LocalModelPath) { $_.options.LocalModelPath } else { $_.Options.ApiEndpoint }</ScriptBlock>
+              </TableColumnItem>
+            </TableColumnItems>
+          </TableRowEntry>
+        </TableRowEntries>
+      </TableControl>
+    </View>
+
+
+    <View>
+      <Name>ChatModelDetails</Name>
+      <ViewSelectedBy>
+        <TypeName>ModelDeployment</TypeName>
+      </ViewSelectedBy>
+
+      <ListControl>
+        <ListEntries>
+          <ListEntry>
+            <ListItems>
+              <ListItem>
+                <Label>Name</Label>
+                <PropertyName>Name</PropertyName>
+              </ListItem>
+
+              <ListItem>
+                <Label>Provider</Label>
+                <ScriptBlock>$_.Options.Provider</ScriptBlock>
+              </ListItem>
+
+              <ListItem>
+                <Label>ModelIdentifier</Label>
+                <ScriptBlock>$_.Options.ModelIdentifier</ScriptBlock>
+              </ListItem>
+
+              <ListItem>
+                <Label>ApiEndpoint</Label>
+                <ScriptBlock>$_.Options.ApiEndpoint</ScriptBlock>
+              </ListItem>
+
+              <ListItem>
+                <Label>ApiKey</Label>
+                <ScriptBlock>if ( $_.Options.ApiKey ) { $true } else { $false }</ScriptBlock>
+              </ListItem>
+
+              <ListItem>
+                <Label>LocalModelPath</Label>
+                <ScriptBlock>$_.Options.LocalModelPath</ScriptBlock>
+              </ListItem>
+
+              <ListItem>
+                <Label>LocalModelProvider</Label>
+                <ScriptBlock>$_.Options.LocalModelProvider</ScriptBlock>
+              </ListItem>
+
+              <ListItem>
+                <Label>LocalModelProviderOptions</Label>
+                <ScriptBlock>$_.Options.LocalModelProviderOptions</ScriptBlock>
+              </ListItem>
+
+              <ListItem>
+                <Label>TenantId</Label>
+                <ScriptBlock>$_.Options.TenantId</ScriptBlock>
+              </ListItem>
+
+              <ListItem>
+                <Label>NoAuthentication</Label>
+                <ScriptBlock>$_.Options.NoAuthentication</ScriptBlock>
+              </ListItem>
+
+              <ListItem>
+                <Label>PlaintextApiKey</Label>
+                <ScriptBlock>$_.Options.PlainTextApiKey</ScriptBlock>
+              </ListItem>
+
+            </ListItems>
+          </ListEntry>
+        </ListEntries>
+      </ListControl>
+
+    </View>
+
   </ViewDefinitions>
 </Configuration>
